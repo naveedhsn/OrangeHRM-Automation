@@ -31,7 +31,8 @@ export default class PIM extends BasePage {
 
         this.saveBtn = page.getByRole('button', { name: 'Save' });
         this.successToast = page.locator('.oxd-toast-content');
-        this.duplicateIdError = page.locator('.oxd-input-field-error-message');
+        this.duplicateIdErrorEMP_ID = page.locator('.oxd-input-field-error-message');
+        this.duplicateUsername = page.locator('oxd-input oxd-input--active oxd-input--error');
         this.employeeIDInput = page.locator('//label[text()="Employee Id"]/../following-sibling::div/input');
     }
 
@@ -48,7 +49,7 @@ export default class PIM extends BasePage {
         await this.safeFill(this.firstName, first, 'First Name');
         await this.safeFill(this.middleName, middle, 'Middle Name');
         await this.safeFill(this.lastName, last, 'Last Name');
-
+        
         if (imagePath) {
             this.logger.step('Uploading profile picture...');
             const absolutePath = path.resolve(process.cwd(), imagePath);
@@ -77,17 +78,23 @@ export default class PIM extends BasePage {
     async clickSaveBtn() {
         await this.safeClick(this.saveBtn, 'Save Button');
 
-        const isDuplicate = await this.duplicateIdError.waitFor({ state: 'visible', timeout: 5000 }).then(() => true).catch(() => false);
+        const isDuplicateE_ID = await this.duplicateIdErrorEMP_ID.waitFor({ state: 'visible', timeout: 5000 }).then(() => true).catch(() => false);
 
-        if (isDuplicate) {
-            this.logger.warn('Validation errors detected. Attempting to resolve...');
+        if (isDuplicateE_ID) {
+            this.logger.warn('Validation errors detected Employee ID. Attempting to resolve...');
             this.logger.warn('Clearing Employee ID...');
             await this.employeeIDInput.click();
             await this.page.keyboard.press('Control+A');
             await this.page.keyboard.press('Backspace');
 
+            this.logger.warn('Adding New Employee ID...');
+            const timestamp = new Date().getTime().toString().slice(-5); 
+            const usernewID = `USER_${timestamp}`;
+            await this.safeFill(this.employeeIDInput, usernewID, 'New Employee ID')
+
             await this.safeClick(this.saveBtn, 'Save Button (Retry)');
         }
+
 
         // 2. Final Verification
         await expect(this.successToast).toBeVisible({ timeout: 20000 });

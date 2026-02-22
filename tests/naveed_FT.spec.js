@@ -30,7 +30,9 @@ test.describe('OrangeHRM Automation', () => {
         const EmployeeID = await pimPage.getEmployeeID();
         ExcelReader.writeData('./utils/naveed_utils/testData.xlsx', 'EmployeeData', 'D2', EmployeeID);
 
-        await pimPage.createLoginDetails(User, Pass);
+        const timestamp = new Date().getTime().toString().slice(-5); 
+        const uniqueUsername = `${User}_${timestamp}`;
+        await pimPage.createLoginDetails(uniqueUsername, Pass);
         
         // Save
         await pimPage.clickSaveBtn();
