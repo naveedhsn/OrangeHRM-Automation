@@ -44,8 +44,14 @@ export default class PersonalDetails extends BasePage {
     }
 
     async fillPersonalDetails(data) {
-        if (data.licenseNumber) await this.safeFill(this.licenseNumberInput, data.licenseNumber, 'License Number');
-        if (data.licenseExpiry) await this.safeFill(this.licenseExpiryInput, data.licenseExpiry, 'License Expiry');
+        if (data.licenseNumber) {
+            await this.licenseNumberInput.click();
+            await this.safeFill(this.licenseNumberInput, data.licenseNumber, 'License Number');
+        }
+        if (data.licenseExpiry) {
+            await this.licenseExpiryInput.click();
+            await this.safeFill(this.licenseExpiryInput, data.licenseExpiry, 'License Expiry');
+        }
         if (data.dob) await this.safeFill(this.dobInput, data.dob, 'DOB');
 
         await this.selectCustomDropdown(this.nationalityDropdown, data.nationality);
