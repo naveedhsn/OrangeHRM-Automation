@@ -52,4 +52,5 @@ test.describe('OrangeHRM Automation', () => {
 
         await personalDetail.fillPersonalDetails(details);
     });
+    
 });
