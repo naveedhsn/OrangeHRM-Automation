@@ -1,12 +1,14 @@
 import BasePage from './BasePage.js';
 import { expect } from '@playwright/test';
+import Assertions from '../../helpers/naveed_assertion.js';
+
 
 export default class PersonalDetails extends BasePage {
     constructor(page) {
         super(page);
         
         // Header verification
-        this.header = page.locator('.orangehrm-edit-employee-content h6').first();
+        this.header = page.locator('//*[contains(@class, "orangehrm-main-title") and text()="Personal Details"]');
         
         // Inputs
         this.licenseNumberInput = page.locator('//label[contains(text(), "License Number")]/../following-sibling::div//input');
@@ -29,6 +31,7 @@ export default class PersonalDetails extends BasePage {
         await this.waitForSpinner();
         await expect(this.header).toBeVisible({ timeout: 30000 });
         await expect(this.header).toContainText('Personal Details');
+        this.logger.pass('Personal Details page is visible');
     }
 
     async selectCustomDropdown(trigger, optionText) {
@@ -43,7 +46,7 @@ export default class PersonalDetails extends BasePage {
         await this.page.getByRole('option', { name: optionText }).click();
     }
 
-    async fillPersonalDetails(data) {
+    async fillPersonalDetails(data, updateSuccessText) {
         if (data.licenseNumber) {
             await this.licenseNumberInput.click();
             await this.safeFill(this.licenseNumberInput, data.licenseNumber, 'License Number');
@@ -63,7 +66,8 @@ export default class PersonalDetails extends BasePage {
         }
 
         await this.safeClick(this.saveBtn, 'Save Personal Details');
-        await expect(this.successToast).toContainText('Successfully Updated', { timeout: 20000 });
+        const assertions = new Assertions(this.page);
+        await assertions.verifySuccessMessage(updateSuccessText);
         this.logger.pass('Personal details updated successfully');
     }
 }

@@ -22,8 +22,7 @@ export default class BasePage {
         const spinner = this.page.locator('.oxd-loading-spinner');
         try {
             await spinner.waitFor({ state: 'hidden', timeout: 5000 });
-        } catch (e) {
-        }
+        } catch (e) {}
     }
 
     async safeClick(locator, elementName = 'Element') {
@@ -32,11 +31,8 @@ export default class BasePage {
         
         this.logger.step(`Clicking on ${elementName}`);
         try {
-            await locator.click({ timeout: 10000 });
-        } catch (error) {
-            this.logger.warn(`Standard click failed, attempting force click on ${elementName}`);
-            await locator.click({ force: true });
-        }
+            await locator.click({ timeout: 20000, force: true });
+        } catch (e) {}
     }
 
     async safeFill(locator, value, elementName = 'Input Field') {

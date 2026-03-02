@@ -1,5 +1,6 @@
-import { expect } from '@playwright/test';
 import BasePage from './BasePage.js';
+import Assertions from '../../helpers/naveed_assertion.js';
+
 import path from 'node:path';
 
 export default class PIM extends BasePage {
@@ -74,8 +75,7 @@ export default class PIM extends BasePage {
         await this.safeFill(this.confirmPasswordField, password, 'Confirm Password');
     }
 
-
-    async clickSaveBtn() {
+    async clickSaveBtn(expectedsuccessMessage) {
         await this.safeClick(this.saveBtn, 'Save Button');
 
         const isDuplicateE_ID = await this.duplicateIdErrorEMP_ID.waitFor({ state: 'visible', timeout: 5000 }).then(() => true).catch(() => false);
@@ -96,7 +96,10 @@ export default class PIM extends BasePage {
         }
 
         // 2. Final Verification
-        await expect(this.successToast).toBeVisible({ timeout: 20000 });
-        await expect(this.successToast).toContainText('Successfully Saved');
+        this.logger.info(`Verifying success message...`);
+        const assertions = new Assertions(this.page);
+        await assertions.verifySuccessMessage(expectedsuccessMessage);
+        this.logger.pass(`Success message "${expectedsuccessMessage}" is verified`);
+
     }
 }
